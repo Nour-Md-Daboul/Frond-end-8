@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سلة التسوق</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>سلة التسوق</h1>
+      <a href="shop.html" class="back-btn">العودة إلى صفحة المتجر</a>
+    </header>
+
+    <section id="cart">
+      <div id="cart-items"></div>
+      <div class="cart-summary">
+        <p>الإجمالي: <span id="cart-total">0</span> $</p>
+        <button id="clear-cart" class="clear-btn">تفريغ السلة</button>
+      </div>
+    </section>
+
+    <script>
+      const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+      const cartContainer = document.getElementById("cart-items");
+      const cartTotal = document.getElementById("cart-total");
+
+      let totalPrice = 0;
+
+      cartItems.forEach((item, index) => {
+        const cartItem = document.createElement("div");
+        cartItem.classList.add("cart-item");
+        cartItem.innerHTML = `
+        <p>${item.name} - اللون: ${item.color} - الكمية: ${item.quantity} - السعر: ${item.total} $</p>
+        <button class="remove-item" data-index="${index}">إزالة</button>
+      `;
+        cartContainer.appendChild(cartItem);
+        totalPrice += item.total;
+      });
+
+      cartTotal.textContent = totalPrice;
+
+      cartContainer.addEventListener("click", (e) => {
+        if (e.target.classList.contains("remove-item")) {
+          const index = e.target.getAttribute("data-index");
+          cartItems.splice(index, 1);
+          localStorage.setItem("cart", JSON.stringify(cartItems));
+          location.reload();
+        }
+      });
+
+      document.getElementById("clear-cart").addEventListener("click", () => {
+        localStorage.removeItem("cart");
+        location.reload();
+      });
+    </script>
+  </body>
+</html>
